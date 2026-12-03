@@ -1,0 +1,4 @@
+serial,site,uplink_switch,uplink_port
+FOC1000A001,lakeview,BE-ASW-50-10-35,Gi1/0/4
+FOC1000A002,lakeview,BE-ASW-50-10-35,Gi1/0/21
+FOC1000A003,lakeview,BE-ASW-50-10-37,Gi2/0/24

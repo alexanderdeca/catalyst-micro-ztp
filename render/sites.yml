@@ -1,0 +1,27 @@
+# One block per site. Everything in here is made up.
+#
+# In production this is not a file: sites, VLANs, stacks and the micro
+# switches themselves live in NetBox, and the renderer reads them from
+# there. This file stands in for NetBox so the example runs on its own.
+
+lakeview:
+  name_prefix: BE-ASW          # hostname = <prefix>-<o2>-<o3>-<o4> of the mgmt address
+  mgmt_vlan: 20
+  mgmt_net: 10.50.10.0/24
+  gateway: 10.50.10.1
+  first_host: 80               # micro switches get .80, .81, ... in sheet order
+  domain: lakeview.example
+  ntp: [10.200.0.10, 10.200.1.10]
+  syslog: 10.200.0.20
+  blackhole_vlan: 666
+  vlans:
+    20: MGMT
+    21: VOICE01
+    22: VOICE02
+    30: DATA01
+    31: DATA02
+    666: BLACKHOLE
+  # A micro switch carries the VLAN pair of the access stack it hangs off.
+  stacks:
+    BE-ASW-50-10-35: {data: 30, voice: 21}
+    BE-ASW-50-10-37: {data: 31, voice: 22}

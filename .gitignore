@@ -1,0 +1,10 @@
+# real secrets and rendered configs carry passwords
+render/secrets.yml
+render/out/
+# Cisco images are licensed, get them from cisco.com
+images/
+*.tar
+*.bin
+tests/provision.log
+__pycache__/
+.DS_Store

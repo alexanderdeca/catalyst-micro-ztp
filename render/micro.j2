@@ -1,0 +1,78 @@
+!
+! {{ hostname }}  serial {{ serial }}  site {{ site }}
+! uplink: {{ uplink_switch }} {{ uplink_port }}
+! Rendered by render.py. Do not edit by hand, fix the input and render again.
+!
+no service pad
+no service config
+service timestamps debug datetime msec localtime
+service timestamps log datetime msec localtime
+service password-encryption
+!
+hostname {{ hostname }}
+!
+enable secret {{ secrets.enable }}
+username {{ secrets.user }} privilege 15 secret {{ secrets.password }}
+aaa new-model
+aaa authentication login default local
+aaa authorization exec default local
+!
+ip domain-name {{ domain }}
+ip ssh version 2
+!
+vtp mode transparent
+spanning-tree mode rapid-pvst
+spanning-tree portfast bpduguard default
+!
+{# "vlan N" and " name X" on their own lines: provision.tcl reads exactly
+   this shape to create the VLANs before the first boot #}
+{% for vid, vname in vlans %}
+vlan {{ vid }}
+ name {{ vname }}
+!
+{% endfor %}
+{% for n in range(1, 5) %}
+interface GigabitEthernet1/0/{{ n }}
+ description user port
+ switchport mode access
+ switchport access vlan {{ data_vlan }}
+ switchport voice vlan {{ voice_vlan }}
+ spanning-tree portfast
+!
+{% endfor %}
+interface GigabitEthernet1/0/5
+ description unused
+ switchport mode access
+ switchport access vlan {{ blackhole_vlan }}
+ shutdown
+!
+interface GigabitEthernet1/0/6
+ description {{ uplink_switch }} {{ uplink_port }}
+ switchport mode trunk
+ switchport trunk allowed vlan {{ mgmt_vlan }},{{ voice_vlan }},{{ data_vlan }}
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan{{ mgmt_vlan }}
+ description MGMT
+ ip address {{ mgmt_ip }} {{ mgmt_mask }}
+ no shutdown
+!
+ip default-gateway {{ gateway }}
+no ip http server
+no ip http secure-server
+!
+logging host {{ syslog }}
+{% for s in ntp %}
+ntp server {{ s }}
+{% endfor %}
+!
+line con 0
+ logging synchronous
+line vty 0 15
+ transport input ssh
+ exec-timeout 15 0
+!
+end
